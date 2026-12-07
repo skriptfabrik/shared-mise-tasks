@@ -1,0 +1,79 @@
+{
+  "$schema": "https://raw.githubusercontent.com/devcontainers/spec/refs/heads/main/schemas/devContainer.base.schema.json",
+  "name": "shared-mise-tasks",
+  "image": "mcr.microsoft.com/vscode/devcontainers/base:ubuntu-24.04",
+  "features": {
+    "ghcr.io/devcontainers-extra/features/mise:1": {
+      // renovate: datasource=github-releases depName=jdx/mise
+      "version": "2026.12.4"
+    }
+  },
+  "customizations": {
+    "vscode": {
+      "extensions": [
+        "anthropic.claude-code",
+        "dprint.dprint",
+        "editorconfig.editorconfig",
+        "github.copilot",
+        "github.vscode-github-actions",
+        "github.vscode-pull-request-github",
+        "hverlin.mise-vscode",
+        "tamasfe.even-better-toml",
+        "timonwong.shellcheck"
+      ],
+      "settings": {
+        "[json]": {
+          "editor.defaultFormatter": "dprint.dprint"
+        },
+        "[jsonc]": {
+          "editor.defaultFormatter": "dprint.dprint"
+        },
+        "[markdown]": {
+          "editor.defaultFormatter": "dprint.dprint"
+        },
+        "[toml]": {
+          "editor.defaultFormatter": "dprint.dprint"
+        },
+        "[yaml]": {
+          "editor.defaultFormatter": "dprint.dprint"
+        },
+        "json.schemaDownload.trustedDomains": {
+          "https://dprint.dev/": true
+        }
+      }
+    }
+  },
+  "mounts": [
+    {
+      "source": "vscode-cache-dprint",
+      "target": "/home/vscode/.cache/dprint",
+      "type": "volume"
+    },
+    {
+      "source": "vscode-cache-mise",
+      "target": "/home/vscode/.cache/mise",
+      "type": "volume"
+    },
+    {
+      "source": "vscode-claude",
+      "target": "/home/vscode/.claude",
+      "type": "volume"
+    },
+    {
+      "source": "vscode-config-gh",
+      "target": "/home/vscode/.config/gh",
+      "type": "volume"
+    },
+    {
+      "source": "vscode-local-share-mise",
+      "target": "/home/vscode/.local/share/mise",
+      "type": "volume"
+    }
+  ],
+  "containerEnv": {
+    "CLAUDE_CONFIG_DIR": "/home/vscode/.claude",
+    "MISE_TRUSTED_CONFIG_PATHS": "${containerWorkspaceFolder}"
+  },
+  "onCreateCommand": ".devcontainer/hooks/on-create.sh",
+  "postCreateCommand": ".devcontainer/hooks/post-create.sh"
+}
