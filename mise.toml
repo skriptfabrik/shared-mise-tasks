@@ -20,7 +20,7 @@ run = "dprint check"
 
 [tasks."check:shell"]
 description = "Check shell scripts with shellcheck"
-run = "shellcheck check/commits test/commits.sh"
+run = "shellcheck check/commits test/commits.sh .devcontainer/hooks/*.sh"
 
 [tasks.format]
 description = "Format files with dprint"

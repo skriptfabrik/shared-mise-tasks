@@ -114,6 +114,9 @@ commitlint in, with one intended difference: it accepts breaking changes marked 
 
 ## Development
 
+The [devcontainer](.devcontainer/devcontainer.json) installs mise and the tools of `mise.toml`;
+outside of it, run `mise install` first.
+
 ```sh
 mise run test    # tests the tasks (test/commits.sh)
 mise run check   # checks commit messages, file formatting and shell scripts

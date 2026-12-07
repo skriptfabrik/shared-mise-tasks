@@ -8,22 +8,23 @@
     ":semanticPrefixChore",
     ":semanticCommitScopeDisabled"
   ],
-  "labels": [
-    "dependencies"
-  ],
+  "labels": ["dependencies"],
   "timezone": "Europe/Berlin",
-  "enabledManagers": [
-    "custom.regex",
-    "github-actions",
-    "mise"
-  ],
+  "enabledManagers": ["custom.regex", "devcontainer", "github-actions", "mise"],
   "customManagers": [
     {
       "customType": "regex",
-      "description": "dprint plugins referenced as npm packages",
-      "managerFilePatterns": [
-        "/^dprint\\.json$/"
+      "description": "Devcontainer feature versions annotated with renovate comments",
+      "managerFilePatterns": ["/^\\.devcontainer/devcontainer\\.json$/"],
+      "matchStrings": [
+        "//\\s*renovate:\\s*datasource=(?<datasource>\\S+)\\s+depName=(?<depName>\\S+)\\s*\\n\\s*\"version\":\\s*\"(?<currentValue>[^\"]+)\""
       ],
+      "extractVersionTemplate": "^v(?<version>.*)$"
+    },
+    {
+      "customType": "regex",
+      "description": "dprint plugins referenced as npm packages",
+      "managerFilePatterns": ["/^dprint\\.json$/"],
       "matchStrings": [
         "\"npm:(?<depName>(?:@[^/\"]+/)?[^@\"]+)@(?<currentValue>[^\"]+)\""
       ],
@@ -35,53 +36,43 @@
   },
   "packageRules": [
     {
+      "description": "Devcontainer updates are applied on Sundays",
+      "matchManagers": ["devcontainer"],
+      "addLabels": ["devcontainer"],
+      "schedule": ["* * * * 0"]
+    },
+    {
+      "description": "Devcontainer feature versions are updated on Sundays, final releases only",
+      "matchManagers": ["custom.regex"],
+      "matchFileNames": [".devcontainer/devcontainer.json"],
+      "allowedVersions": "/^\\d+\\.\\d+\\.\\d+$/",
+      "addLabels": ["devcontainer"],
+      "schedule": ["* * * * 0"]
+    },
+    {
       "description": "dprint plugins are updated on Sundays",
-      "matchManagers": [
-        "custom.regex"
-      ],
-      "matchFileNames": [
-        "dprint.json"
-      ],
-      "addLabels": [
-        "dprint"
-      ],
-      "schedule": [
-        "* * * * 0"
-      ]
+      "matchManagers": ["custom.regex"],
+      "matchFileNames": ["dprint.json"],
+      "addLabels": ["dprint"],
+      "schedule": ["* * * * 0"]
     },
     {
       "description": "GitHub Actions are updated on Sundays",
-      "matchManagers": [
-        "github-actions"
-      ],
-      "addLabels": [
-        "github_actions"
-      ],
-      "schedule": [
-        "* * * * 0"
-      ]
+      "matchManagers": ["github-actions"],
+      "addLabels": ["github_actions"],
+      "schedule": ["* * * * 0"]
     },
     {
       "description": "Tools pinned via mise are updated on Sundays",
-      "matchManagers": [
-        "mise"
-      ],
-      "addLabels": [
-        "mise"
-      ],
-      "schedule": [
-        "* * * * 0"
-      ]
+      "matchManagers": ["mise"],
+      "addLabels": ["mise"],
+      "schedule": ["* * * * 0"]
     },
     {
       "description": "Lock file maintenance runs early on Mondays without a release age",
-      "matchUpdateTypes": [
-        "lockFileMaintenance"
-      ],
+      "matchUpdateTypes": ["lockFileMaintenance"],
       "minimumReleaseAge": null,
-      "schedule": [
-        "* 0-3 * * 1"
-      ]
+      "schedule": ["* 0-3 * * 1"]
     }
   ]
 }
