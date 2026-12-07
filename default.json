@@ -4,12 +4,13 @@
   "customManagers": [
     {
       "customType": "regex",
-      "description": "mise tasks loaded from skriptfabrik/shared-mise-tasks",
+      "description": "mise tasks loaded from skriptfabrik/shared-mise-tasks, pinned to a commit SHA with the version in a comment, or to a tag",
       "managerFilePatterns": [
         "/(^|/)(\\.?mise|\\.mise/config)(\\.[^/]+)?\\.toml$/"
       ],
       "matchStrings": [
-        "git::https://github\\.com/(?<depName>skriptfabrik/shared-mise-tasks)\\.git//[^?\"]+\\?ref=(?<currentValue>v[^\"]+)"
+        "git::https://github\\.com/(?<depName>skriptfabrik/shared-mise-tasks)\\.git//[^?\"]+\\?ref=(?<currentDigest>[0-9a-f]{40})\"\\s*#\\s*(?<currentValue>v\\d\\S*)",
+        "git::https://github\\.com/(?<depName>skriptfabrik/shared-mise-tasks)\\.git//[^?\"]+\\?ref=(?<currentValue>v[^\"]+)\""
       ],
       "datasourceTemplate": "github-tags"
     }
