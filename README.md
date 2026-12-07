@@ -10,12 +10,17 @@ into each repository.
 
 ## Usage
 
-Reference a task by a release tag in the `mise.toml` of a repository:
+Reference a task by the commit SHA of a release, with the version in a comment, in the
+`mise.toml` of a repository:
 
 ```toml
 [tasks."check:commits"]
-file = "git::https://github.com/skriptfabrik/shared-mise-tasks.git//check/commits?ref=v1.0.0"
+file = "git::https://github.com/skriptfabrik/shared-mise-tasks.git//check/commits?ref=33a88090b87929d3809b102c4b51d517e05ffcd0" # v1.0.0
 ```
+
+mise runs the task without verifying a checksum, and a tag can be moved. The commit SHA makes sure
+that a repository always runs the reviewed version of the task, like GitHub Actions pinned to a
+SHA. Referencing the tag itself (`?ref=v1.0.0`) works as well.
 
 Loading tasks from git is an
 [experimental feature](https://mise.jdx.dev/configuration/settings.html#experimental) of mise.
@@ -29,10 +34,11 @@ experimental = true
 ```
 
 mise downloads the task on the first run and caches it per URL and ref in
-`~/.cache/mise/remote-git-tasks-cache/`. Always reference a tag or a full commit SHA (short SHAs
-are not resolved), not a branch: a cached branch is not updated.
+`~/.cache/mise/remote-git-tasks-cache/`. Use the full commit SHA (short SHAs are not resolved) and
+never a branch: a cached branch is not updated.
 
-To let Renovate update the tag, extend the preset of this repository in the Renovate config:
+To let Renovate update the SHA and the version comment (or the tag), extend the preset of this
+repository in the Renovate config:
 
 ```json
 {
