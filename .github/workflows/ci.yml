@@ -1,0 +1,88 @@
+name: CI
+
+on:
+  pull_request:
+    types:
+      - opened
+      - reopened
+      - synchronize
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  commits:
+    name: Check Commit Messages
+    if: ${{ github.actor != 'renovate[bot]' && github.actor != 'skriptfabrik-renovate[bot]' }}
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+
+      - name: Setup mise
+        uses: jdx/mise-action@7e2b3c3d1450331892809a84e22e30e3f52c1e92 # v5.5.0
+        with:
+          install: false
+
+      - name: Check commit messages
+        env:
+          MISE_TASK_RUN_AUTO_INSTALL: false
+        run: mise run check:commits ${{ github.event.pull_request.base.sha }}..${{ github.event.pull_request.head.sha }}
+
+  dprint:
+    name: Check File Formatting
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Setup mise
+        uses: jdx/mise-action@7e2b3c3d1450331892809a84e22e30e3f52c1e92 # v5.5.0
+        with:
+          install_args: dprint
+
+      - name: Restore dprint plugin cache
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/.cache/dprint
+          key: ${{ runner.os }}-dprint-V1-${{ hashFiles('dprint.json') }}
+          restore-keys: ${{ runner.os }}-dprint-V1-
+
+      - name: Check file formatting
+        env:
+          MISE_TASK_RUN_AUTO_INSTALL: false
+        run: mise run check:format
+
+  test:
+    name: Test Tasks
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Setup mise
+        uses: jdx/mise-action@7e2b3c3d1450331892809a84e22e30e3f52c1e92 # v5.5.0
+        with:
+          install_args: shellcheck
+
+      - name: Check shell scripts
+        env:
+          MISE_TASK_RUN_AUTO_INSTALL: false
+        run: mise run check:shell
+
+      - name: Test tasks
+        env:
+          MISE_TASK_RUN_AUTO_INSTALL: false
+        run: mise run test

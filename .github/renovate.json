@@ -1,0 +1,87 @@
+{
+  "$schema": "https://docs.renovatebot.com/renovate-schema.json",
+  "extends": [
+    "config:recommended",
+    ":disableRateLimiting",
+    ":gitSignOff",
+    ":semanticCommits",
+    ":semanticPrefixChore",
+    ":semanticCommitScopeDisabled"
+  ],
+  "labels": [
+    "dependencies"
+  ],
+  "timezone": "Europe/Berlin",
+  "enabledManagers": [
+    "custom.regex",
+    "github-actions",
+    "mise"
+  ],
+  "customManagers": [
+    {
+      "customType": "regex",
+      "description": "dprint plugins referenced as npm packages",
+      "managerFilePatterns": [
+        "/^dprint\\.json$/"
+      ],
+      "matchStrings": [
+        "\"npm:(?<depName>(?:@[^/\"]+/)?[^@\"]+)@(?<currentValue>[^\"]+)\""
+      ],
+      "datasourceTemplate": "npm"
+    }
+  ],
+  "lockFileMaintenance": {
+    "enabled": true
+  },
+  "packageRules": [
+    {
+      "description": "dprint plugins are updated on Sundays",
+      "matchManagers": [
+        "custom.regex"
+      ],
+      "matchFileNames": [
+        "dprint.json"
+      ],
+      "addLabels": [
+        "dprint"
+      ],
+      "schedule": [
+        "* * * * 0"
+      ]
+    },
+    {
+      "description": "GitHub Actions are updated on Sundays",
+      "matchManagers": [
+        "github-actions"
+      ],
+      "addLabels": [
+        "github_actions"
+      ],
+      "schedule": [
+        "* * * * 0"
+      ]
+    },
+    {
+      "description": "Tools pinned via mise are updated on Sundays",
+      "matchManagers": [
+        "mise"
+      ],
+      "addLabels": [
+        "mise"
+      ],
+      "schedule": [
+        "* * * * 0"
+      ]
+    },
+    {
+      "description": "Lock file maintenance runs early on Mondays without a release age",
+      "matchUpdateTypes": [
+        "lockFileMaintenance"
+      ],
+      "minimumReleaseAge": null,
+      "schedule": [
+        "* 0-3 * * 1"
+      ]
+    }
+  ]
+}
