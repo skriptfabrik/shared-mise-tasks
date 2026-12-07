@@ -1,0 +1,95 @@
+#!/bin/sh
+#MISE description="Check commit messages"
+#USAGE arg "[range]" help="Revision range to check" default="origin/main..HEAD"
+#
+# Checks commit messages like commitlint with @commitlint/config-conventional, configured in
+# .mise/commits.json of the repository it runs in (all options are optional):
+#
+#   types            allowed commit types (default: the types of @commitlint/config-conventional)
+#   issuePrefixes    prefixes of the issue references a message must contain, e.g. ["#"] for #123;
+#                    as in commitlint, prefixes match in any case and the part after the prefix
+#                    may contain letters, _ and - before its final digits, e.g. #INTERN-80
+#                    (default: [], no reference required)
+#   ignoreBots       skip commits whose author name ends with [bot] (default: true)
+#   maxLineLength    maximum length of the header and body lines, except for body lines with URLs
+#                    and trailers (default: 100)
+#
+# Merge commits and, like in commitlint, messages starting with fixup!, squash!, amend!,
+# Revert, revert, Reapply or reapply are always skipped.
+
+set -eu
+
+config=.mise/commits.json
+# A missing, empty or blank config file means all defaults; other read errors fail the task
+json=
+if [ -e "$config" ] || [ -L "$config" ]; then json=$(cat "$config"); fi
+[ -n "$(printf '%s' "$json" | tr -d '[:space:]')" ] || json='{}'
+
+# Prints a config option, or its default if it is not set; arrays are printed one item per line
+option() {
+  printf '%s' "$json" | jq -r --arg key "$1" --argjson default "$2" \
+    'if has($key) then .[$key] else $default end | if type == "array" then .[] else . end'
+}
+
+unknown=$(printf '%s' "$json" | jq -r 'keys - ["$schema", "types", "issuePrefixes", "ignoreBots", "maxLineLength"] | join(", ")')
+if [ -n "$unknown" ]; then
+  printf '%s: unknown option(s): %s\n' "$config" "$unknown" >&2
+  exit 2
+fi
+
+types=$(option types '["build", "chore", "ci", "docs", "feat", "fix", "perf", "refactor", "revert", "style", "test"]' | tr '\n' ' ')
+issue_prefixes=$(option issuePrefixes '[]' | paste -sd ' ' -)
+issue_pattern=$(option issuePrefixes '[]' | sed 's/[][\.^$*+?(){}|/]/\\&/g; s/$/[A-Za-z0-9_-]*[0-9]+/' | paste -sd '|' -)
+ignore_bots=$(option ignoreBots true)
+max_length=$(option maxLineLength 100)
+
+status=0
+
+# Reports an error for the current commit
+error() {
+  printf '%s %s\n  %s\n' "$(git rev-parse --short "$commit")" "$header" "$1" >&2
+  status=1
+}
+
+if [ "$ignore_bots" = true ]; then
+  # Git matches the author as 'Name <email>', so this skips names ending with [bot]
+  set -- --perl-regexp --author='^(?![^<]*\[bot\] <)'
+else
+  set --
+fi
+
+# Fails on an invalid range, so no check is skipped silently (usage_range is set by mise)
+# shellcheck disable=SC2154
+commits=$(git rev-list --reverse --no-merges "$@" "$usage_range")
+
+for commit in $commits; do
+  message=$(git log -1 --format=%B "$commit")
+  header=$(printf '%s\n' "$message" | head -n 1)
+
+  case "$header" in
+  'fixup! '* | 'squash! '* | 'amend! '* | 'Revert '* | 'revert '* | 'Reapply '* | 'reapply '*) continue ;;
+  esac
+
+  if printf '%s\n' "$header" | grep -Eq '^[^ :(!]+(\([^)]*\))?!?: [^ ]'; then
+    type=${header%%[(!:]*}
+    subject=$(printf '%s\n' "$header" | sed -E 's/^[^ :(!]+(\([^)]*\))?!?: //')
+    case " $types" in *" $type "*) ;; *) error "type '$type' must be one of: ${types% }" ;; esac
+    case "$subject" in [A-Z]*) error 'subject must start lowercase' ;; esac
+    case "$subject" in *.) error 'subject must not end with a period' ;; esac
+  else
+    error "header must have the form 'type(scope)!: subject' (scope and ! are optional)"
+  fi
+
+  printf '%s\n' "$header" | grep -Eq ".{$((max_length + 1))}" &&
+    error "header must not be longer than $max_length characters"
+  printf '%s\n' "$message" | tail -n +2 | grep -Ev 'https?://|^[A-Za-z-]+: .*<[^<>@ ]+@[^<>@ ]+>$' |
+    grep -Eq ".{$((max_length + 1))}" &&
+    error "body lines must not be longer than $max_length characters, except for URLs and trailers"
+
+  if [ -n "$issue_pattern" ]; then
+    printf '%s\n' "$message" | grep -Eiq -e "$issue_pattern" ||
+      error "message must reference an issue (prefixes: $issue_prefixes)"
+  fi
+done
+
+exit $status

@@ -1,0 +1,31 @@
+[tools]
+dprint = "0.66.1"
+shellcheck = "0.12.0"
+
+[tasks.check]
+description = "Check commit messages, file formatting and shell scripts"
+run = [
+  { task = "check:commits" },
+  { task = "check:format" },
+  { task = "check:shell" },
+]
+
+[tasks."check:commits"]
+description = "Check commit messages"
+file = "check/commits"
+
+[tasks."check:format"]
+description = "Check file formatting"
+run = "dprint check"
+
+[tasks."check:shell"]
+description = "Check shell scripts with shellcheck"
+run = "shellcheck check/commits test/commits.sh"
+
+[tasks.format]
+description = "Format files with dprint"
+run = "dprint fmt"
+
+[tasks.test]
+description = "Test the tasks"
+run = "sh test/commits.sh"
