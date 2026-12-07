@@ -17,6 +17,17 @@ Reference a task by a release tag in the `mise.toml` of a repository:
 file = "git::https://github.com/skriptfabrik/shared-mise-tasks.git//check/commits?ref=v1.0.0"
 ```
 
+Loading tasks from git is an
+[experimental feature](https://mise.jdx.dev/configuration/settings.html#experimental) of mise.
+Enable it in the `mise.toml` of the repository, so it works locally and in CI without further
+setup (otherwise mise fails with ``loading task `check:commits` from a `git::` file is
+experimental``):
+
+```toml
+[settings]
+experimental = true
+```
+
 mise downloads the task on the first run and caches it per URL and ref in
 `~/.cache/mise/remote-git-tasks-cache/`. Always reference a tag or a full commit SHA (short SHAs
 are not resolved), not a branch: a cached branch is not updated.
@@ -43,6 +54,9 @@ git and jq:
 
 Merge commits, commits by bots and the messages commitlint ignores (`fixup!`, `squash!`, `amend!`,
 `Revert`/`revert` and `Reapply`/`reapply`) are skipped.
+
+jq is not part of every system (e.g. older macOS versions), so add it to the tools of the
+repository (`jq = "1.8.2"` in the `[tools]` of the `mise.toml`) to let `mise install` provide it.
 
 The task reads its options from `.mise/commits.json` in the repository it runs in. All options
 are optional, and a missing or empty file means all defaults:
