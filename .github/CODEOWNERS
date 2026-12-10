@@ -1,1 +1,8 @@
+# mise-en-place (everything not owned more specifically below)
 *                       @skriptfabrik/mise-maintainers
+
+# GitHub Actions files
+/.github/               @skriptfabrik/github-actions-maintainers
+
+# Devcontainer configuration
+/.devcontainer/         @skriptfabrik/devcontainer-maintainers
