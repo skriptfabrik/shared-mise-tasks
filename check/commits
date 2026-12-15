@@ -57,7 +57,7 @@ commits=$(git rev-list --reverse --no-merges "$usage_range")
 
 for commit in $commits; do
   # Skips the authors here instead of with git rev-list --perl-regexp, which fails with a git built
-  # without PCRE (e.g. the one bundled with the Fork Git client)
+  # without PCRE
   if [ "$ignore_bots" = true ]; then
     case "$(git log -1 --format=%an "$commit")" in *'[bot]') continue ;; esac
   fi
