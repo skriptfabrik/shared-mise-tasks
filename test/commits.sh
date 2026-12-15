@@ -102,6 +102,19 @@ expect ok "$none" 'reapply anything goes.'
 expect ok "$none" 'Update dependency.' 'renovate[bot]'
 expect fail '{ "ignoreBots": false }' 'Update dependency.' 'renovate[bot]'
 expect fail "$none" 'Update dependency.' 'robot[bot]-maintainer'
+# A git built without PCRE (e.g. the one bundled with the Fork Git client) fails on --perl-regexp
+nopcre=$repo/.git/nopcre
+mkdir "$nopcre"
+cat >"$nopcre/git" <<EOF
+#!/bin/sh
+for arg; do
+  case "\$arg" in --perl-regexp | -P) echo 'fatal: cannot use Perl-compatible regexes' >&2 && exit 128 ;; esac
+done
+exec "$(command -v git)" "\$@"
+EOF
+chmod +x "$nopcre/git"
+git -C "$repo" -c user.name='renovate[bot]' -c user.email=test@example.com commit -q --allow-empty -m 'Update dependency.'
+report ok "$(PATH=$nopcre:$PATH && export PATH && run)" 'bots are skipped with a git without PCRE'
 
 # Types
 expect ok '{ "types": ["foo"] }' 'foo: add thing'

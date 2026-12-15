@@ -51,18 +51,17 @@ error() {
   status=1
 }
 
-if [ "$ignore_bots" = true ]; then
-  # Git matches the author as 'Name <email>', so this skips names ending with [bot]
-  set -- --perl-regexp --author='^(?![^<]*\[bot\] <)'
-else
-  set --
-fi
-
 # Fails on an invalid range, so no check is skipped silently (usage_range is set by mise)
 # shellcheck disable=SC2154
-commits=$(git rev-list --reverse --no-merges "$@" "$usage_range")
+commits=$(git rev-list --reverse --no-merges "$usage_range")
 
 for commit in $commits; do
+  # Skips the authors here instead of with git rev-list --perl-regexp, which fails with a git built
+  # without PCRE (e.g. the one bundled with the Fork Git client)
+  if [ "$ignore_bots" = true ]; then
+    case "$(git log -1 --format=%an "$commit")" in *'[bot]') continue ;; esac
+  fi
+
   message=$(git log -1 --format=%B "$commit")
   header=$(printf '%s\n' "$message" | head -n 1)
 
