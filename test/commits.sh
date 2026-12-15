@@ -102,7 +102,7 @@ expect ok "$none" 'reapply anything goes.'
 expect ok "$none" 'Update dependency.' 'renovate[bot]'
 expect fail '{ "ignoreBots": false }' 'Update dependency.' 'renovate[bot]'
 expect fail "$none" 'Update dependency.' 'robot[bot]-maintainer'
-# A git built without PCRE (e.g. the one bundled with the Fork Git client) fails on --perl-regexp
+# A git built without PCRE fails on --perl-regexp
 nopcre=$repo/.git/nopcre
 mkdir "$nopcre"
 cat >"$nopcre/git" <<EOF
