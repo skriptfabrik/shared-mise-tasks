@@ -73,7 +73,9 @@ for commit in $commits; do
     type=${header%%[(!:]*}
     subject=$(printf '%s\n' "$header" | sed -E 's/^[^ :(!]+(\([^)]*\))?!?: //')
     case " $types" in *" $type "*) ;; *) error "type '$type' must be one of: ${types% }" ;; esac
-    case "$subject" in [A-Z]*) error 'subject must start lowercase' ;; esac
+    # [[:upper:]] instead of [A-Z]: in a range, sh shells like the bash 3.2 of macOS match by the
+    # collation order of the locale, so [A-Z] matches b to z in en_US.UTF-8 (aAbB...zZ)
+    case "$subject" in [[:upper:]]*) error 'subject must start lowercase' ;; esac
     case "$subject" in *.) error 'subject must not end with a period' ;; esac
   else
     error "header must have the form 'type(scope)!: subject' (scope and ! are optional)"

@@ -56,6 +56,10 @@ expect fail "$refs" 'feature: add thing (#1)'
 expect fail "$refs" 'feat:add thing (#1)'
 expect fail "$refs" 'feat add thing (#1)'
 expect fail "$refs" 'feat: Add thing (#1)'
+# Lowercase letters after a, which a range [A-Z] matches in locales like en_US.UTF-8 on macOS
+expect ok "$refs" 'feat: use thing (#1)'
+expect ok "$refs" 'feat: zap thing (#1)'
+expect fail "$refs" 'feat: Zap thing (#1)'
 expect fail "$refs" 'feat: add thing (#1).'
 expect fail "$refs" 'Add thing (#1)'
 
